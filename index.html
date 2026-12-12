@@ -383,6 +383,50 @@ form .btn{width:100%;min-height:56px;font-size:16px}
 .viewer{aspect-ratio:1/1}
 .ptabs .pn{font-size:21px}
 }
+/* phones: showroom stage first, swipeable products; booking reads intro, steps, form */
+@media(max-width:760px){
+.band{padding-top:64px;padding-bottom:64px}
+#showroom .wrap{display:flex;flex-direction:column;gap:0}
+#showroom .wrap>div:last-child{display:contents}
+#sr-h{order:1;font-size:34px;line-height:1.05;margin:0 0 18px}
+.viewer{order:2;margin:0 calc(-1 * max(5vw,16px));aspect-ratio:1/1.02;border-radius:0;box-shadow:none}
+.viewer .hint{left:16px;top:14px;font-size:12px}
+.ptabs{order:3;display:flex;gap:8px;margin:16px calc(-1 * max(5vw,16px)) 18px;padding:0 max(5vw,16px);border:0;overflow-x:auto;scroll-snap-type:x mandatory;scrollbar-width:none}
+.ptabs::-webkit-scrollbar{display:none}
+.ptabs button{flex:none;flex-direction:column;align-items:flex-start;justify-content:center;gap:4px;width:auto;min-width:148px;min-height:66px;padding:10px 14px;border:1px solid rgba(239,230,216,.16);border-radius:2px;scroll-snap-align:start}
+.ptabs button[aria-pressed=true]{border-color:#e3cfa7;background:rgba(227,207,167,.08)}
+.ptabs .pn{font-size:19px;white-space:nowrap}
+.ptabs .pp{font-size:12.5px}
+#pDesc{order:4;font-size:15px;line-height:1.55;margin-bottom:6px}
+.dims{order:5;margin-bottom:20px}
+.opt{order:6;margin-bottom:18px}
+.sw{gap:10px}
+.sw button{width:44px;height:44px;min-height:44px;padding:0;gap:0;justify-content:center;border-radius:50%;font-size:0}
+.sw button i{width:32px;height:32px}
+.ctrl{order:7;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+#zin,#zout,.ctrl label[for=zoom]{display:none}
+.ctrl button{width:100%}
+.ctrl label{justify-content:center}
+#openRow:not([hidden]){display:flex;grid-column:1/-1;justify-content:flex-start}
+#openRow input{flex:1;width:auto}
+#book .wrap{display:flex;flex-direction:column;gap:0}
+#book .wrap>div{display:contents}
+#bk-h{order:1;font-size:40px;margin-bottom:12px}
+#book .wrap>div:first-child>p:not(.note){order:2;font-size:15.5px;margin-bottom:26px}
+.next h3:first-of-type{order:3;font-size:24px;margin:0 0 16px}
+.next ol{order:4;margin:0 0 28px;padding:18px 18px 0;border:1px solid rgba(227,207,167,.16);border-radius:2px}
+.next li{padding:0 0 18px 40px;font-size:15px;line-height:1.5}
+.note{order:5;margin-bottom:26px}
+form{order:6;grid-template-columns:minmax(0,1fr);gap:22px}
+#done{order:7;margin-top:24px}
+.next h3:last-of-type{order:8;font-size:22px;margin:32px 0 12px}
+.saved{order:9}
+#none{order:10;font-size:14px}
+.pick{display:grid;grid-template-columns:repeat(auto-fit,minmax(96px,1fr));gap:8px}
+.pick label{display:block}
+.pick span{display:flex;justify-content:center;width:100%;padding:0 8px;text-align:center}
+.saved li{flex-wrap:wrap}
+}
 </style>
 </head>
 <body>
@@ -430,7 +474,7 @@ form .btn{width:100%;min-height:56px;font-size:16px}
 
 <section id="showroom" class="band" aria-labelledby="sr-h">
   <div class="wrap">
-    <div class="viewer"><canvas id="sr" tabindex="0" aria-label="3D product. Drag or use the arrow keys to turn it."></canvas><p class="hint">Drag to turn · pinch or use the slider to zoom</p></div>
+    <div class="viewer"><canvas id="sr" tabindex="0" aria-label="3D product. Drag or use the arrow keys to turn it."></canvas><p class="hint">Drag to turn, pinch to zoom</p></div>
     <div>
       <h2 id="sr-h">Touch the fabric, turn the brass</h2>
       <div class="ptabs" id="ptabs" role="group" aria-label="Product"></div>
@@ -1712,8 +1756,8 @@ $('#spin').checked = sr.spin;
 $('#ptabs').innerHTML = products.map((p, i) => `<button type="button" data-i="${i}"><span class="pn">${p.n}</span><span class="pp">${p.p}</span></button>`).join('');
 const press = (sel, i) => $$(sel + ' button').forEach(b => b.setAttribute('aria-pressed', +b.dataset.i === i));
 const swatches = (arr, id) => { $(id).innerHTML = arr.map((o, i) => `<button type="button" data-i="${i}"><i style="background:${o[1]}"></i>${o[0]}</button>`).join(''); };
-function setMain(i) { sr.main = i; const c = products[sr.i].o[0][i][1]; m2.fab.color = C(c); m2.cur.color = C(c); m2.lac.color = C(c); if (products[sr.i].t === 'Chandelier') { m2.globe.color = C(c); m2.globe.opacity = c === '#ffffff' ? .2 : .38; } m2.lac.metalness = c === '#c9a874' ? .9 : .1; m2.lac.transparent = false; press('#mainSw', i); sr.dirty = true; }
-function setFin(i) { sr.fin = i; const [, c, met] = products[sr.i].o[1][i]; m2.fin.metalness = met ? .85 * met : 0; m2.fin.roughness = met ? .32 : .5; m2.fin.map = met ? null : grain; m2.fin.color = C(c); m2.fin.needsUpdate = true; press('#finSw', i); sr.dirty = true; }
+function setMain(i) { sr.main = i; const c = products[sr.i].o[0][i][1]; m2.fab.color = C(c); m2.cur.color = C(c); m2.lac.color = C(c); if (products[sr.i].t === 'Chandelier') { m2.globe.color = C(c); m2.globe.opacity = c === '#ffffff' ? .2 : .38; } m2.lac.metalness = c === '#c9a874' ? .9 : .1; m2.lac.transparent = false; press('#mainSw', i); $('#mainL').textContent = products[sr.i].l[0] + ': ' + products[sr.i].o[0][i][0]; sr.dirty = true; }
+function setFin(i) { sr.fin = i; const [, c, met] = products[sr.i].o[1][i]; m2.fin.metalness = met ? .85 * met : 0; m2.fin.roughness = met ? .32 : .5; m2.fin.map = met ? null : grain; m2.fin.color = C(c); m2.fin.needsUpdate = true; press('#finSw', i); $('#finL').textContent = products[sr.i].l[1] + ': ' + products[sr.i].o[1][i][0]; sr.dirty = true; }
 pickProduct = i => showProduct(i);
 function showProduct(i) {
   sr.i = i; const p = products[i]; curPair = null;
